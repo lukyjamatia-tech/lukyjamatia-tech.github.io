@@ -1336,7 +1336,8 @@ window.submitToFirebase=async function(){
   if(btn){btn.textContent='Submitting...';btn.disabled=true;}
   try{
     var photo=(photos[0]&&photos[0].length<900000)?photos[0]:(photos[0]?photos[0].substring(0,900000):null);photo=await redactPhotoData(photo,cat);var photo2=(photo&&photos[1]&&(photo.length*2+photos[1].length)<750000)?await redactPhotoData(photos[1],cat):null;var photosArr=photo?(photo2?[photo,photo2]:[photo]):[];
-    await addDoc(collection(db,"posts"),{type,item,loc,state:mState||"",district:mDist||"",date:dv,desc,contact,category:cat,reward:rew,uid,authorName,photo,photos:photosArr,photoCount:photosArr.length,idMark,regNo,plateNo,idVerifyType:idType,idVerifyMasked:idMasked,idVerifyPhoto:window._idPhotoData||null,idManualReview:window._idManualReview||false,route:routeVal||"",routeType:routeType||"",coach:coachVal||"",seat:seatVal||"",...(window.fbMissingExtra?window.fbMissingExtra():{}),createdAt:serverTimestamp()});
+    var _pref=await addDoc(collection(db,"posts"),{type,item,loc,state:mState||"",district:mDist||"",date:dv,desc,category:cat,reward:rew,uid,authorName,photo,photos:photosArr,photoCount:photosArr.length,idMark,regNo,plateNo,idVerifyType:idType,idVerifyMasked:idMasked,idVerifyPhoto:window._idPhotoData||null,idManualReview:window._idManualReview||false,route:routeVal||"",routeType:routeType||"",coach:coachVal||"",seat:seatVal||"",...(window.fbMissingExtra?window.fbMissingExtra():{}),createdAt:serverTimestamp()});
+      try{await setDoc(doc(db,"posts",_pref.id,"private","info"),{contact:contact||"",uid:uid});}catch(e){console.warn("private save failed",e);}
     document.getElementById('modal-success').style.display='block';
     if(window.checkAreaAlerts)window.checkAreaAlerts({type,item,loc,category:cat});
     if(window._checkMatchAlert)window._checkMatchAlert({type,item,loc,category:cat});
@@ -3956,6 +3957,7 @@ window.fbOpenDetail = function(postId) {
     if(p.contact) { callBtn.onclick = function(){ window.location.href = 'tel:'+p.contact; }; callBtn.style.display = 'none'; }
     else callBtn.style.display = 'none';
   }
+    if(window.fbFillContact)window.fbFillContact(p);
 
   // Notes
   var notesEl = el('fb-detail-notes');
@@ -6024,7 +6026,7 @@ window.removeIDPhoto=function(){
 <div id="ai-match-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:flex-end;justify-content:center;" onclick="if(event.target===this)closeAIMatch()">
   <div style="background:white;border-radius:20px 20px 0 0;padding:24px;width:100%;max-height:85vh;overflow-y:auto;">
     <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><div><div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;"> AI Match Results</div><div style="font-size:13px;color:var(--text-muted);">Claude AI ne dhunde</div></div><button onclick="closeAIMatch()" style="background:var(--gray);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><div><div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;"> AI Match Results</div><div style="font-size:13px;color:var(--text-muted);"><span data-lang="en">Found by AI</span><span data-lang="hi">AI द्वारा खोजे गए</span></div></div><button onclick="closeAIMatch()" style="background:var(--gray);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button></div>
     <div id="ai-match-body"></div>
   </div>
 </div>
@@ -7627,7 +7629,9 @@ window.fbNeedsSelfie=function(type,cat){
 <script src="help-links.js?v=1"></script>
 <script src="privacy-link.js?v=1"></script>
 <script src="area-map.js?v=1"></script>
+<script type="module" src="contact-guard.js?v=1"></script>
 <script src="ngo-filters.js?v=1"></script>
+<script type="module" src="chat-live.js?v=1"></script>
 <script src="missing-fields.js?v=1"></script>
 <script>
 /* footer-fix v2 */
