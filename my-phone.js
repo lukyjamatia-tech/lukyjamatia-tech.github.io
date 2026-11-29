@@ -137,6 +137,10 @@
       l_jio: 'Jio: lost SIM page', l_airtel: 'Airtel: call 1800-103-4444', l_vi: 'Vi: block your SIM', l_bsnl: 'BSNL: customer care',
       l_1930: 'Call 1930 (cyber fraud helpline)', l_cyber: 'cybercrime.gov.in', l_phonepe: 'PhonePe help', l_gpay: 'Google Pay help',
       l_wa: 'WhatsApp Help Center', l_google: 'Open Google Account',
+      sim: 'SIM in this phone', sim_physical: 'Physical SIM (card)', sim_esim: 'eSIM (no card)',
+      h_sim: ['How to know?', ['Settings > Connections > SIM manager', 'If your number is listed under "eSIMs", it is an eSIM', 'If you put a card in the phone, it is a physical SIM']],
+      esimReady: 'This number is on an eSIM. If the phone is lost, you will have to go to your SIM company\'s store with your ID to get the number back. The SMS method will not work then.',
+      s_sim_esim: 'Your number is on an eSIM. A thief cannot take it out, but OTPs keep coming to the lost phone while it is on. From another phone, call your SIM company now and ask them to block the number. For a new eSIM or SIM with the same number, go to the company\'s store with your ID. The SMS method will not work, because it has to be sent from the lost number.',
       copyI1: 'Copy IMEI 1', copyI2: 'Copy IMEI 2',
       ceirNeed: 'CEIR asks for a copy of the police report. Make the FIR draft on FindBack first, then file it with the police.',
       firBtn: 'Make FIR draft on FindBack',
@@ -233,6 +237,10 @@
       l_jio: 'Jio: खोए सिम का पेज', l_airtel: 'Airtel: 1800-103-4444 पर कॉल करें', l_vi: 'Vi: सिम ब्लॉक करें', l_bsnl: 'BSNL: कस्टमर केयर',
       l_1930: '1930 पर कॉल करें (साइबर ठगी हेल्पलाइन)', l_cyber: 'cybercrime.gov.in', l_phonepe: 'PhonePe सहायता', l_gpay: 'Google Pay सहायता',
       l_wa: 'WhatsApp सहायता केंद्र', l_google: 'Google Account खोलें',
+      sim: 'इस फ़ोन में सिम', sim_physical: 'फ़िज़िकल सिम (कार्ड)', sim_esim: 'eSIM (बिना कार्ड)',
+      h_sim: ['कैसे पता करें?', ['सेटिंग्स > Connections > SIM manager', 'अगर आपका नंबर "eSIMs" के नीचे है, तो वह eSIM है', 'अगर फ़ोन में कार्ड डाला है, तो वह फ़िज़िकल सिम है']],
+      esimReady: 'यह नंबर eSIM पर है। फ़ोन खोने पर नंबर वापस पाने के लिए ID लेकर सिम कंपनी के स्टोर जाना पड़ेगा। तब SMS वाला तरीका काम नहीं करेगा।',
+      s_sim_esim: 'आपका नंबर eSIM पर है। चोर इसे निकाल नहीं सकता, पर फ़ोन चालू रहा तो आपके OTP उसी फ़ोन पर आते रहेंगे। किसी दूसरे फ़ोन से अभी अपनी सिम कंपनी को कॉल करके नंबर ब्लॉक करवाएँ। उसी नंबर का नया eSIM या सिम लेने के लिए ID लेकर कंपनी के स्टोर जाएँ। SMS वाला तरीका काम नहीं करेगा, क्योंकि वह खोए हुए नंबर से ही भेजना होता है।',
       copyI1: 'IMEI 1 कॉपी करें', copyI2: 'IMEI 2 कॉपी करें',
       ceirNeed: 'CEIR पर पुलिस रिपोर्ट की कॉपी माँगी जाती है। पहले FindBack पर FIR ड्राफ्ट बनाएँ, फिर उसे पुलिस में दर्ज कराएँ।',
       firBtn: 'FindBack पर FIR ड्राफ्ट बनाएँ',
@@ -361,6 +369,9 @@
       '<label>' + t('imei1') + '</label><input id="mp-i1" inputmode="numeric" maxlength="15" value="' + esc(d.imei1) + '">' + hint('h_imei') +
       '<label>' + t('imei2') + '</label><input id="mp-i2" inputmode="numeric" maxlength="15" value="' + esc(d.imei2) + '">' + hint('h_imei2') +
       '<label>' + t('pn') + '</label><input id="mp-pn" inputmode="tel" value="' + esc(d.phoneNo) + '">' + hint('h_pn') +
+      '<label>' + t('sim') + '</label><select id="mp-sim">' + ['physical', 'esim'].map(function (o) {
+        return '<option value="' + o + '"' + ((d.simType || 'physical') === o ? ' selected' : '') + '>' + t('sim_' + o) + '</option>';
+      }).join('') + '</select>' + hint('h_sim') +
       '<label>' + t('bn') + '</label><input id="mp-bn" inputmode="tel" value="' + esc(d.backupNo) + '">' + hint('h_bn') +
       '<label>' + t('be') + '</label><input id="mp-be" type="email" value="' + esc(d.backupEmail) + '">' + hint('h_be') +
       '<label>' + t('bill') + '</label><input id="mp-bill" type="file" accept="image/*" style="height:auto;padding:8px">' + hint('h_bill') +
@@ -394,7 +405,7 @@
 
   function readForm() {
     var g = function (id) { var e = root.querySelector(id); return e ? e.value.trim() : ''; };
-    return { model: g('#mp-m'), imei1: g('#mp-i1'), imei2: g('#mp-i2'), phoneNo: g('#mp-pn'), backupNo: g('#mp-bn'), backupEmail: g('#mp-be') };
+    return { model: g('#mp-m'), imei1: g('#mp-i1'), imei2: g('#mp-i2'), phoneNo: g('#mp-pn'), simType: g('#mp-sim') || 'physical', backupNo: g('#mp-bn'), backupEmail: g('#mp-be') };
   }
 
   function renderCard() {
@@ -405,7 +416,8 @@
       '<h3>' + esc(d.model) + '</h3><p class="sub">IMEI ' + tail(d.imei1) + (d.imei2 ? ' / ' + tail(d.imei2) : '') + '</p>' +
       '<div class="row">' + t('backup') + ': ' + esc(d.backupNo) + '</div>';
     if (!lost) {
-      h += '<button class="btn red" id="mp-lost">' + t('lostBtn') + '</button><button class="btn" id="mp-edit">' + t('edit') + '</button>';
+      h += (d.simType === 'esim' ? '<div class="note">' + esc(t('esimReady')) + '</div>' : '') +
+        '<button class="btn red" id="mp-lost">' + t('lostBtn') + '</button><button class="btn" id="mp-edit">' + t('edit') + '</button>';
     } else {
       var pc = d.lostChecks || {};
       h += '<div class="nt"></div>' +
@@ -425,6 +437,7 @@
         '<p class="sub" style="margin-top:14px">' + t('more') + '</p>' +
         STEPS.map(function (s) {
           var tx = t('s_' + s.k), on = !!(d.lostChecks && d.lostChecks[s.k]);
+          if (s.k === 'sim' && d.simType === 'esim') tx = [tx[0], t('s_sim_esim')];
           return '<div class="st' + (on ? ' ok' : '') + '"><label><input type="checkbox" data-ck="' + s.k + '"' + (on ? ' checked' : '') + '>' + esc(tx[0]) + '</label>' +
             '<details><summary>' + t('how') + '</summary><p>' + esc(tx[1]) + '</p>' +
             s.links.map(function (l) {
