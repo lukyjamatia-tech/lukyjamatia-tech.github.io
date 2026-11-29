@@ -33,7 +33,7 @@
       ['l_gpay', 'https://support.google.com/pay/india']] },
     { k: 'wa', links: [['l_wa', 'https://faq.whatsapp.com/']] },
     { k: 'google', links: [['l_google', 'https://myaccount.google.com/device-activity']] },
-    { k: 'police', links: [] }
+    { k: 'police', links: [], fir: true }
   ];
 
   /* Site ki language pata karna. Zaroorat ho to sirf yeh function badlein. */
@@ -137,6 +137,9 @@
       l_jio: 'Jio: lost SIM page', l_airtel: 'Airtel: call 1800-103-4444', l_vi: 'Vi: block your SIM', l_bsnl: 'BSNL: customer care',
       l_1930: 'Call 1930 (cyber fraud helpline)', l_cyber: 'cybercrime.gov.in', l_phonepe: 'PhonePe help', l_gpay: 'Google Pay help',
       l_wa: 'WhatsApp Help Center', l_google: 'Open Google Account',
+      copyI1: 'Copy IMEI 1', copyI2: 'Copy IMEI 2',
+      ceirNeed: 'CEIR asks for a copy of the police report. Make the FIR draft on FindBack first, then file it with the police.',
+      firBtn: 'Make FIR draft on FindBack',
       found: 'Found it', undo: 'Cancel (pressed by mistake)', ceirHow: 'On that site, tap "Block your lost / stolen mobile handset".', confirm: 'Is your phone really lost?',
       foundMsg: 'Great! If you blocked the IMEI, remember to unblock it on CEIR.',
       lockMsg: function (n) { return 'Please return this phone, reward offered. Call: ' + n + ' | findback.org'; }
@@ -230,6 +233,9 @@
       l_jio: 'Jio: खोए सिम का पेज', l_airtel: 'Airtel: 1800-103-4444 पर कॉल करें', l_vi: 'Vi: सिम ब्लॉक करें', l_bsnl: 'BSNL: कस्टमर केयर',
       l_1930: '1930 पर कॉल करें (साइबर ठगी हेल्पलाइन)', l_cyber: 'cybercrime.gov.in', l_phonepe: 'PhonePe सहायता', l_gpay: 'Google Pay सहायता',
       l_wa: 'WhatsApp सहायता केंद्र', l_google: 'Google Account खोलें',
+      copyI1: 'IMEI 1 कॉपी करें', copyI2: 'IMEI 2 कॉपी करें',
+      ceirNeed: 'CEIR पर पुलिस रिपोर्ट की कॉपी माँगी जाती है। पहले FindBack पर FIR ड्राफ्ट बनाएँ, फिर उसे पुलिस में दर्ज कराएँ।',
+      firBtn: 'FindBack पर FIR ड्राफ्ट बनाएँ',
       found: 'मिल गया', undo: 'रद्द करें (गलती से दबाया)', ceirHow: 'उस साइट पर "Block your lost / stolen mobile handset" दबाएँ।', confirm: 'क्या आपका फ़ोन सच में खो गया है?',
       foundMsg: 'बधाई! अगर IMEI ब्लॉक किया था तो CEIR पर अनब्लॉक करना न भूलें।',
       lockMsg: function (n) { return 'कृपया यह फ़ोन लौटाएँ, इनाम मिलेगा। कॉल करें: ' + n + ' | findback.org'; }
@@ -411,6 +417,10 @@
         tickRow('data-ck', 'lock', !!pc.lock) +
         '<a class="btn" href="' + LINK_CEIR + '" target="_blank" rel="noopener">' + t('ceir') + '</a>' +
         '<div class="note">' + esc(t('ceirHow')) + '</div>' + '<div class="note">' + esc(t('ceirNote')(d)) + '</div>' +
+        '<button class="btn" data-cp="imei1">' + t('copyI1') + '</button>' +
+        (d.imei2 ? '<button class="btn" data-cp="imei2">' + t('copyI2') + '</button>' : '') +
+        '<div class="note">' + esc(t('ceirNeed')) + '</div>' +
+        '<button class="btn" data-fir="1">' + t('firBtn') + '</button>' +
         tickRow('data-ck', 'ceir', !!pc.ceir) +
         '<p class="sub" style="margin-top:14px">' + t('more') + '</p>' +
         STEPS.map(function (s) {
@@ -419,7 +429,7 @@
             '<details><summary>' + t('how') + '</summary><p>' + esc(tx[1]) + '</p>' +
             s.links.map(function (l) {
               return '<a class="btn" href="' + l[1] + '"' + (l[1].indexOf('tel:') === 0 ? '' : ' target="_blank" rel="noopener"') + '>' + esc(t(l[0])) + '</a>';
-            }).join('') + '</details></div>';
+            }).join('') + (s.fir ? '<button class="btn" data-fir="1">' + t('firBtn') + '</button>' : '') + '</details></div>';
         }).join('') +
         '<button class="btn grn" id="mp-found">' + t('found') + '</button>' + '<button class="btn" id="mp-undo">' + t('undo') + '</button>';
     }
@@ -442,6 +452,20 @@
           b.textContent = t('copied');
         }).catch(function () { err.textContent = t('e_copy'); });
       };
+      root.querySelectorAll('[data-cp]').forEach(function (b) {
+        b.onclick = function () {
+          var v = String(data[b.getAttribute('data-cp')] || ''), label = b.textContent;
+          (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () {
+            b.textContent = t('copied') + ': ' + v;
+            setTimeout(function () { b.textContent = label; }, 2500);
+          }).catch(function () { err.textContent = t('e_copy'); });
+        };
+      });
+      root.querySelectorAll('[data-fir]').forEach(function (b) {
+        b.onclick = function () {
+          if (typeof window.showPage === 'function') { window.showPage('fir'); window.scrollTo(0, 0); }
+        };
+      });
       var pnote = function (ck) { root.querySelector('.nt').innerHTML = noteHtml(data.lostAt, phoneItems(), ck); };
       pnote(data.lostChecks);
       root.querySelectorAll('[data-ck]').forEach(function (c) {
