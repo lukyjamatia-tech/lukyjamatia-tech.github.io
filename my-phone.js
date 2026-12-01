@@ -555,7 +555,7 @@
       { k: 'acc', title: t('ls_acc')[0], text: t('ls_acc')[1], links: [['l_google', LL_GOOGLE]] },
       { k: 'pass', title: t('ls_pass')[0], text: t('ls_pass')[1], links: [['ll_pw', LL_PW]] },
       { k: 'work', title: t('ls_work')[0], text: t('ls_work')[1], links: [] },
-      { k: 'police', title: t('ls_police')[0], text: t('ls_police')[1] + ' ' + t('lserial') + ': ' + l.serial, links: [] }
+      { k: 'police', title: t('ls_police')[0], text: t('ls_police')[1] + ' ' + t('lserial') + ': ' + l.serial, links: [], fir: true }
     ];
   }
 
@@ -575,7 +575,7 @@
           return '<div class="st' + (on ? ' ok' : '') + '"><label><input type="checkbox" data-lck="' + s.k + '"' + (on ? ' checked' : '') + '>' + esc(s.title) + '</label>' +
             '<details><summary>' + t('how') + '</summary><p>' + esc(s.text) + '</p>' +
             s.links.map(function (x) { return '<a class="btn" href="' + x[1] + '" target="_blank" rel="noopener">' + esc(t(x[0])) + '</a>'; }).join('') +
-            '</details></div>';
+            (s.fir ? '<button class="btn" data-fir="1">' + t('firBtn') + '</button>' : '') + '</details></div>';
         }).join('') +
         '<button class="btn grn" id="lp-found">' + t('found') + '</button><button class="btn" id="lp-undo">' + t('undo') + '</button>';
     }
@@ -592,6 +592,7 @@
       lroot.querySelector('#lp-edit').onclick = renderLapForm;
       lroot.querySelector('#lp-lost').onclick = function () { if (confirm(t('lconfirm'))) setS('lost', renderLap); };
     } else {
+      lroot.querySelectorAll('[data-fir]').forEach(function (b) { b.addEventListener('click', function () { if (typeof window.showPage === 'function') { window.showPage('fir'); window.scrollTo(0, 0); } }); });
       var lnote = function (ck) { lroot.querySelector('.nt').innerHTML = noteHtml(lap().lostAt, lapSteps(lap()), ck); };
       lnote(l.checks);
       lroot.querySelectorAll('[data-lck]').forEach(function (c) {
