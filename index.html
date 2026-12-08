@@ -7715,7 +7715,7 @@ window.fbRealUserCount=function(){
     m.getCountFromServer(m.collection(window._db,'users')).then(function(s){
       var eu=document.getElementById('admin-users');
       if(eu)eu.textContent=s.data().count;
-    }).catch(function(e){var x=document.getElementById('admin-users');if(x)x.textContent=(e.code||e.message);});
+    }).catch(function(){});
   });
 };
 setInterval(function(){ var e=document.getElementById('admin-users'); if(e&&e.offsetParent!==null)window.fbRealUserCount(); },5000);
