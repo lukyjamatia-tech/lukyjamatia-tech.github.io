@@ -4,14 +4,14 @@
   var SDK='https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
   var T={
     hi:{h:'🪤 नकली तिजोरी',p:'एक नकली link बनाकर फ़ोन के Notes या अपने email में रखें। कोई झाँकने वाला उसे खोलेगा, तो आपको यहाँ alert दिखेगा।',
-      login:'इसे बनाने के लिए पहले login करें।',load:'खुल रहा है…',make:'नकली तिजोरी बनाएँ',copy:'Link copy करें',copied:'Copy हो गया ✓',
-      how:'इसे Notes में "Bank password" जैसे नाम से रखें। खुद मत खोलिए, सिर्फ़ जाँच के लिए एक बार।',none:'अब तक किसी ने नहीं खोला।',
+      login:'इसे बनाने के लिए पहले login करें।',load:'खुल रहा है…',make:'नकली तिजोरी बनाएँ',note1:'Note copy करें',copy:'सिर्फ़ link copy करें',copied:'Copy हो गया ✓',
+      how:'"Note copy करें" दबाएँ और Notes में नया note बनाकर paste कर दें। Link में कुछ न बदलें, वरना alert नहीं आएगा। खुद मत खोलिए, सिर्फ़ जाँच के लिए एक बार।',none:'अब तक किसी ने नहीं खोला।',
       opened:'किसी ने आपकी नकली तिजोरी खोली!',list:'कब-कब खुली:',del:'मिटाएँ',sure:'नकली तिजोरी और उसकी सूची मिटा दें?',
       act:'आपने खुद नहीं खोली, तो अपने email और बैंक के password बदलें और फ़ोन की जाँच करें।',seen:'देख लिया',check:'फ़ोन जाँचें',
       note:'Alert तभी आता है जब कोई link खोले। यह फ़ोन में घुसने को नहीं रोकता।',err:'काम नहीं हुआ। Internet देखकर दोबारा कोशिश करें।'},
     en:{h:'🪤 Fake Vault',p:'Create a decoy link and keep it in your Notes or email. If a snooper opens it, you see an alert here.',
-      login:'Log in first to create one.',load:'Loading…',make:'Create fake vault',copy:'Copy link',copied:'Copied ✓',
-      how:'Save it in Notes under a name like "Bank password". Do not open it yourself, except once to test.',none:'Nobody has opened it so far.',
+      login:'Log in first to create one.',load:'Loading…',make:'Create fake vault',note1:'Copy note',copy:'Copy link only',copied:'Copied ✓',
+      how:'Tap "Copy note" and paste it into a new note. Do not change anything in the link, or the alert will not work. Do not open it yourself, except once to test.',none:'Nobody has opened it so far.',
       opened:'Someone opened your fake vault!',list:'Opened at:',del:'Delete',sure:'Delete the fake vault and its history?',
       act:'If it was not you, change your email and bank passwords and check your phone.',seen:'Got it',check:'Check my phone',
       note:'You are alerted only when the link is opened. This does not stop someone getting into your phone.',err:'That did not work. Check your internet and try again.'}
@@ -39,10 +39,14 @@
       var url=location.origin+'/shared-file?id='+vault;
       add(card,'div','font-size:13px;background:#f5f5f5;border-radius:8px;padding:10px;overflow-wrap:anywhere;margin-bottom:8px',url);
       add(card,'div',P,t.how);
-      btn(card,t.copy,true,function(){
-        var b=this;function ok(){b.textContent=t.copied}
-        if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,function(){prompt(t.copy,url)});else prompt(t.copy,url);
-      });
+      function copier(label,main,text){
+        btn(card,label,main,function(){
+          var b=this;function ok(){b.textContent=t.copied;setTimeout(function(){b.textContent=label},2500)}
+          if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,function(){prompt(label,text)});else prompt(label,text);
+        });
+      }
+      copier(t.note1,true,'Bank password\n\n'+url);
+      copier(t.copy,false,url);
       if(opens.length){
         add(card,'div','font-weight:700;font-size:14px;margin:14px 0 4px;color:#b3261e',t.list);
         opens.slice(0,5).forEach(function(o){add(card,'div','font-size:14px;line-height:1.7',when(o)+' · '+String(o.device||''))});
