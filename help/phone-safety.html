@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone Safety Check | फ़ोन सुरक्षा जाँच - FindBack</title>
+<meta name="description" content="4 quick questions to check your phone for common signs of fraud, and what to do if a scam is happening now.">
+<link rel="canonical" href="https://findback.org/help/phone-safety">
+<meta name="theme-color" content="#E8722A">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:#1a1a1a;font:16px/1.6 system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+a{color:#b04a0c}
+button,.btn{font:inherit;font-weight:600;min-height:46px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:focus-visible,a:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+h1{font-size:25px;line-height:1.3;margin:8px 0}
+h2{font-size:18px;line-height:1.4;margin:0 0 6px}
+p{margin:0 0 10px}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:14px;padding:16px;margin:14px 0}
+.red{background:#b3261e;border-color:#b3261e;color:#fff;width:100%}
+.path{background:#f5f5f5;border-radius:8px;padding:9px 12px;font-size:15px;overflow-wrap:anywhere}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ans button{padding:8px 4px;font-size:15px}
+.ans button[aria-pressed=true]{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.fix{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fdecea}
+.fix.ok{background:#e7f4ea}
+.score{font-size:30px;font-weight:700;line-height:1.3}
+.small{font-size:14px;color:#555}
+ol{padding-left:22px;margin:0 0 14px}
+li{margin-bottom:8px}
+.full{width:100%;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><a href="/">← FindBack</a><button id="lang" type="button"></button></header>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<button class="red" id="sosBtn" type="button" aria-expanded="false" aria-controls="sos"></button>
+<section class="card" id="sos" hidden></section>
+<div id="qs"></div>
+<section class="card" aria-live="polite">
+<h2 id="resTitle"></h2><div class="score" id="score"></div><p id="resText"></p>
+<p class="small" id="last"></p><button id="reset" type="button"></button>
+</section>
+<p class="small" id="note"></p>
+</main>
+<script>
+(function(){
+var T={
+hi:{lang:'English',title:'फ़ोन सुरक्षा जाँच',intro:'4 सवाल, करीब 2 मिनट। हर सवाल में बताई जगह खोलकर देखिए, फिर जवाब चुनिए।',
+sosBtn:'अभी ठगी हो रही है? यहाँ दबाएँ',
+sos:'<h2>तुरंत ये करें</h2><ol><li><b>Call काट दें।</b> ठग कहे "मत काटो", तब भी काटें।</li><li><b>Wi-Fi और mobile data बंद करें।</b> Airplane mode न लगाएँ, वरना आप call नहीं कर पाएँगे।</li><li><b>1930 पर call करें</b> (साइबर ठगी हेल्पलाइन)। हो सके तो किसी दूसरे फ़ोन से।</li><li><b>बैंक को call करें</b> और card, UPI व netbanking block करवाएँ। नंबर अपने card के पीछे से लें, Google खोज से नहीं।</li><li>ठग ने जो app डलवाया था, उसे <b>uninstall</b> करें।</li><li>Password और UPI PIN <b>किसी दूसरे सुरक्षित फ़ोन से</b> बदलें।</li></ol><a class="btn red" href="tel:1930">1930 पर call करें</a><a class="btn full" href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in पर शिकायत</a>',
+yes:'हाँ',no:'नहीं',idk:'पता नहीं',where:'कहाँ देखें: ',ok:'ठीक है।',idkMsg:'ऊपर बताई जगह खोलकर एक बार देख लीजिए। न मिले तो Settings के search में वही नाम लिखिए।',
+resTitle:'आपका नतीजा',todo:'अभी {n} सवाल बाकी हैं।',good:'इन 4 जगहों पर कोई गड़बड़ नहीं मिली। महीने में एक बार फिर जाँच लीजिए।',bad:'लाल निशान वाली चीज़ें अभी ठीक कीजिए, फिर दोबारा जवाब चुनिए।',unsure:'जिन सवालों पर "पता नहीं" चुना है, उन्हें एक बार देख लीजिए।',
+last:'पिछली जाँच: ',reset:'दोबारा जाँचें',
+note:'यह जाँच आपके जवाबों पर चलती है। FindBack आपके फ़ोन को scan नहीं करता और हर तरह का spyware नहीं पकड़ सकता। आपके जवाब इसी फ़ोन में रहते हैं, हमें नहीं भेजे जाते। Settings के नाम हर फ़ोन में थोड़े अलग हो सकते हैं।',
+q:[['क्या Accessibility में कोई अनजान app चालू (ON) है?','Settings → Accessibility → Installed apps या Downloaded apps','उस app को वहीं OFF करें, फिर uninstall करें। ऐसा app आपकी screen पढ़ सकता है और फ़ोन चला सकता है।'],
+['क्या AnyDesk, TeamViewer जैसा कोई app है, जो किसी के कहने पर डाला या आपने खुद नहीं डाला?','Settings → Apps','उसे तुरंत uninstall करें। अगर उसे चलाकर बैंक या UPI खोला था, तो बैंक को call करें और password बदलें।'],
+['क्या WhatsApp में कोई अनजान device जुड़ा है?','WhatsApp → ⋮ → Linked devices','उस device पर दबाकर Log out करें। फिर WhatsApp Settings → Account में Two-step verification चालू करें।'],
+['क्या Play Protect चालू है?','Play Store → Profile photo → Play Protect','Play Protect की settings (⚙) में app scanning चालू करें, फिर Scan दबाएँ।']]},
+en:{lang:'हिंदी',title:'Phone Safety Check',intro:'4 questions, about 2 minutes. Open the place shown in each question, look, then choose your answer.',
+sosBtn:'Scam happening right now? Tap here',
+sos:'<h2>Do this now</h2><ol><li><b>Hang up.</b> Even if the caller tells you not to.</li><li><b>Turn off Wi-Fi and mobile data.</b> Do not use airplane mode, or you cannot make calls.</li><li><b>Call 1930</b> (cyber fraud helpline), from another phone if you can.</li><li><b>Call your bank</b> to block your card, UPI and netbanking. Use the number on the back of your card, not one from a web search.</li><li><b>Uninstall</b> any app the caller made you install.</li><li>Change your passwords and UPI PIN <b>from another safe phone</b>.</li></ol><a class="btn red" href="tel:1930">Call 1930</a><a class="btn full" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report at cybercrime.gov.in</a>',
+yes:'Yes',no:'No',idk:'Not sure',where:'Where to look: ',ok:'Good.',idkMsg:'Open the place shown above and check once. If you cannot find it, type the same name in the Settings search.',
+resTitle:'Your result',todo:'{n} left to answer.',good:'No problem found in these 4 places. Check again once a month.',bad:'Fix the items marked in red now, then update your answer.',unsure:'Please check the questions where you chose "Not sure".',
+last:'Last check: ',reset:'Check again',
+note:'This check relies on your answers. FindBack does not scan your phone and cannot detect every kind of spyware. Your answers stay on this phone and are not sent to us. Setting names may differ slightly between phones.',
+q:[['Is an app you do not recognise turned ON in Accessibility?','Settings → Accessibility → Installed apps or Downloaded apps','Turn it OFF there, then uninstall it. Such an app can read your screen and control your phone.'],
+['Is there an app like AnyDesk or TeamViewer that someone told you to install, or that you did not install?','Settings → Apps','Uninstall it now. If you opened your bank or UPI while it was running, call your bank and change your passwords.'],
+['Is an unknown device linked to your WhatsApp?','WhatsApp → ⋮ → Linked devices','Tap that device and log out. Then turn on Two-step verification in WhatsApp Settings → Account.'],
+['Is Play Protect turned on?','Play Store → Profile photo → Play Protect','Turn on app scanning in Play Protect settings (⚙), then tap Scan.']]}
+};
+var SAFE=['no','no','no','yes'],KEY='fb_phone_safety',lang='en',st={a:[null,null,null,null],d:null};
+function $(i){return document.getElementById(i)}
+try{if(/^"?hi/i.test(localStorage.getItem('fb_lang')||''))lang='hi'}catch(e){}
+try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.a)&&s.a.length===4)st=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
+function result(){
+ var t=T[lang],left=0,ok=0,bad=0;
+ st.a.forEach(function(v,i){if(!v)left++;else if(v===SAFE[i])ok++;else if(v!=='idk')bad++});
+ $('score').textContent=ok+' / 4';
+ $('resText').textContent=bad?t.bad:left?t.todo.replace('{n}',left):ok===4?t.good:t.unsure;
+ $('last').textContent=st.d?t.last+new Date(st.d).toLocaleDateString(lang==='hi'?'hi-IN':'en-IN'):'';
+}
+function paint(i){
+ var t=T[lang],v=st.a[i],f=$('f'+i);
+ ['yes','no','idk'].forEach(function(k){$('b'+i+k).setAttribute('aria-pressed',v===k)});
+ f.hidden=!v;f.className='fix'+(v===SAFE[i]?' ok':'');
+ f.textContent=!v?'':v===SAFE[i]?'✓ '+t.ok:v==='idk'?t.idkMsg:'⚠ '+t.q[i][2];
+}
+function render(){
+ var t=T[lang];document.documentElement.lang=lang;
+ ['lang','title','intro','sosBtn','resTitle','reset','note'].forEach(function(k){$(k).textContent=t[k]});
+ $('sos').innerHTML=t.sos;$('qs').textContent='';
+ t.q.forEach(function(q,i){
+  var c=el('section','card'),r=el('div','ans');
+  c.appendChild(el('h2','',(i+1)+'. '+q[0]));c.appendChild(el('p','path',t.where+q[1]));
+  ['yes','no','idk'].forEach(function(k){var b=el('button','',t[k]);b.type='button';b.id='b'+i+k;
+   b.onclick=function(){st.a[i]=k;st.d=Date.now();save();paint(i);result()};r.appendChild(b)});
+  c.appendChild(r);var f=el('p','fix');f.id='f'+i;c.appendChild(f);$('qs').appendChild(c);paint(i);
+ });result();
+}
+$('lang').onclick=function(){lang=lang==='hi'?'en':'hi';render()};
+$('sosBtn').onclick=function(){var s=$('sos');s.hidden=!s.hidden;this.setAttribute('aria-expanded',!s.hidden)};
+$('reset').onclick=function(){st={a:[null,null,null,null],d:null};save();render();$('qs').scrollIntoView()};
+render();
+})();
+</script>
+</body>
+</html>

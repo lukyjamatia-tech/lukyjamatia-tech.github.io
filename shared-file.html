@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Shared file</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#333;font:16px/1.6 system-ui,sans-serif;text-align:center}
+div{padding:24px;max-width:340px}
+p{margin:0}
+</style>
+</head>
+<body>
+<div><p id="m" role="status">Opening file…</p></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  function done(){document.getElementById('m').textContent="This file can't be opened. It may have been moved or removed.";}
+  var id=new URLSearchParams(location.search).get('id')||'';
+  if(!/^[A-Za-z0-9]{24}$/.test(id)||typeof firebase==='undefined'){done();return;}
+  var u=navigator.userAgent;
+  var os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Unknown device';
+  var br=/SamsungBrowser/.test(u)?'Samsung Internet':/Edg/.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'Browser';
+  try{
+    firebase.initializeApp({apiKey:"AIzaSyCH1s6Cf2Zx2CZVv5HUUu2P7TwHEqoxWW8",authDomain:"findback.org",projectId:"findback-app-34e4f",appId:"1:504207496092:web:b9d6918639ed23ddad6e59"});
+    firebase.firestore().collection('fake_vaults').doc(id).collection('opens')
+      .add({device:os+', '+br,openedAt:firebase.firestore.FieldValue.serverTimestamp()})
+      .then(done,function(e){console.log((e&&e.code)||e);done();});
+  }catch(e){done();}
+  setTimeout(done,8000);
+})();
+</script>
+</body>
+</html>
