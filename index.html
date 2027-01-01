@@ -1399,21 +1399,27 @@ window._doRegisterInlineFn=async function(){
   if(!name||!email||!pass){window.toast(' Fill all fields');return;}
   if(pass.length<6){window.toast(' Password min 6 characters');return;}
   if(!agree){window.toast(' Agree to Terms first');return;}
+  if(window._regBusy)return;
+  window._regBusy=true;window.toast(' Creating account...');
   try{
     const c=await createUserWithEmailAndPassword(auth,email,pass);
     await updateProfile(c.user,{displayName:name});
     document.getElementById('reg-success2').style.display='block';
     setTimeout(()=>showPage('home'),1500);
   }catch(e){window.toast(' '+(e.code==='auth/email-already-in-use'?'Email already registered':e.message));}
+  finally{setTimeout(()=>{window._regBusy=false;},1500);}
 };
 window.doRegister=async function(){
   const name=document.getElementById('r-name').value.trim(),email=document.getElementById('r-email').value.trim(),pass=document.getElementById('r-pass').value.trim(),agree=document.getElementById('r-agree').checked;
   if(!name||!email||!pass){window.toast(' Fill all fields');return;}
   if(!agree){window.toast(' Agree to Terms first');return;}
+  if(window._regBusy)return;
+  window._regBusy=true;window.toast(' Creating account...');
   try{const c=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(c.user,{displayName:name});
   // User count handled by onAuthStateChanged (removed duplicate increment here)
   document.getElementById('reg-success').style.display='block';setTimeout(()=>showPage('home'),1500);}
   catch(e){window.toast(' '+(e.code==='auth/email-already-in-use'?'Email already registered':e.message));}
+  finally{setTimeout(()=>{window._regBusy=false;},1500);}
 };
 window.doLogin=async function(){
   const email=document.getElementById('l-email').value.trim(),pass=document.getElementById('l-pass').value.trim();
