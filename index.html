@@ -4,7 +4,6 @@
 <script>window._t=function(en,hi){var l=window.APP_LANG;if(!l){try{l=localStorage.getItem('fb_lang')}catch(e){}}return l==='hi'?hi:en;};</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/gis-auth.js?v=2" defer></script>
-<script src="/debug.js?v=1"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-S1CE46XNE8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-S1CE46XNE8");gtag("config","G-MBK12RN6E7");</script>
 <meta charset="UTF-8">
@@ -7440,6 +7439,11 @@ document.getElementById("fgm").addEventListener("click",function(e){if(e.target=
             return ta-tb;
           });
           fbChatRender(msgs);
+        },function(err2){
+          _chatUnsub=null;
+          // New chat: room does not exist until the first message is sent
+          if(err2&&err2.code==='permission-denied'){fbChatRender([]);return;}
+          msgsEl.innerHTML='<div class="fb-chat-empty"> <span data-lang="en">Could not load chat</span><span data-lang="hi">चैट लोड नहीं हो सकी</span></div>';
         });
       });
     }).catch(function(){
@@ -7496,6 +7500,15 @@ document.getElementById("fgm").addEventListener("click",function(e){if(e.target=
       var m=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
       var chatId=fbChatRoomId(_chatPostId);
       var u=window._currentUser;
+      // Chat room first: the rules check its participants before allowing messages
+      var meta={
+        postId:_chatPostId,
+        lastMessage:text,
+        lastAt:m.serverTimestamp(),
+        updatedAt:m.serverTimestamp()
+      };
+      if(_chatToUid)meta.participants=[u.uid,_chatToUid];
+      await m.setDoc(m.doc(window._db,'chats',chatId),meta,{merge:true});
       await m.addDoc(m.collection(window._db,'chats',chatId,'messages'),{
         text:text,
         senderUid:u.uid,
@@ -7504,15 +7517,9 @@ document.getElementById("fgm").addEventListener("click",function(e){if(e.target=
         toUid:_chatToUid||null,
         createdAt:m.serverTimestamp()
       });
-      // Mark chat meta for notification tracking
-      await m.setDoc(m.doc(window._db,'chats',chatId),{
-        postId:_chatPostId,
-        participants:[u.uid,_chatToUid||''].filter(Boolean),
-        lastMessage:text,
-        lastAt:m.serverTimestamp(),
-        updatedAt:m.serverTimestamp()
-      },{merge:true});
+      if(!_chatUnsub&&_chatPostId)fbChatListen(_chatPostId);
     }catch(e){
+      if(!inp.value)inp.value=text;
       window.toast&&window.toast(_t(' Message not sent',' संदेश नहीं भेजा जा सका'));
       console.warn('Chat send err:',e);
     }
@@ -7630,7 +7637,7 @@ window.fbNeedsSelfie=function(type,cat){
 <script src="help-links.js?v=1"></script>
 <script src="ring-phone.js?v=1"></script>
 <script src="/phone-safety.js?v=1"></script>
-<script src="/fake-vault.js?v=2"></script>
+<script src="/fake-vault.js?v=4"></script>
 <script src="privacy-link.js?v=1"></script>
 <script src="area-map.js?v=1"></script>
 <script type="module" src="contact-guard.js?v=1"></script>
