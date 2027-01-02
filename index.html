@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window._t=function(en,hi){var l=window.APP_LANG;if(!l){try{l=localStorage.getItem('fb_lang')}catch(e){}}return l==='hi'?hi:en;};</script>
+<script>window._t=function(en,hi){var l=window.APP_LANG;if(!l){try{l=localStorage.getItem('fb_lang')}catch(e){}}return l==='hi'?hi:en;};</script><script>window.fbClean=function f(v){if(typeof v==='string')return v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/['`]/g,'’').replace(/\\/g,'/').replace(/&(?=#|\w+;|quot|lt|gt|amp)/g,'& ');if(Array.isArray(v))return v.map(function(x){return f(x);});if(v&&Object.getPrototypeOf(v)===Object.prototype){var o={};Object.keys(v).forEach(function(k){o[k]=f(v[k]);});return o;}return v;};window.fbPosts=function(s){return s.docs.filter(function(d){return /^[\w-]+$/.test(d.id);}).map(function(d){var o=Object.assign({},fbClean(d.data()),{id:d.id});['item','loc','desc','category'].forEach(function(k){if(o[k]!=null)o[k]=String(o[k]);});return o;});};</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/gis-auth.js?v=2" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-S1CE46XNE8"></script>
@@ -1228,7 +1228,7 @@ function startListener(){
   // Show skeleton while loading (only if no posts yet)
   if(window.showSkeletonCards && (!window._allPosts || window._allPosts.length === 0))window.showSkeletonCards();
   _unsub=onSnapshot(q,(snap)=>{
-    window._allPosts=snap.docs.map(d=>({id:d.id,...d.data()}));
+    window._allPosts=window.fbPosts(snap);
     // Update stats immediately when data arrives
     if(window.updateHeroStats)window.updateHeroStats();
     if(window.updateCatCounts)window.updateCatCounts();
@@ -1325,7 +1325,7 @@ window.submitToFirebase=async function(){
     }
   }
   // Mask ID — only store first 4 + last 4
-  const idMasked=idNumRaw.length>=8?(idNumRaw.slice(0,4)+'****'+idNumRaw.slice(-4)):idNumRaw.slice(0,4)+'****';
+  const idMasked=idNumRaw?('****'+idNumRaw.slice(-4)):'';
   const uid=window._currentUser?window._currentUser.uid:null,authorName=window._currentUser?(window._currentUser.displayName||'Anonymous'):'Anonymous';
   const idMark=document.getElementById('m-id-mark')?document.getElementById('m-id-mark').value.trim():'';
   const regNo=document.getElementById('m-reg-no')?document.getElementById('m-reg-no').value.trim():'';
@@ -1828,7 +1828,7 @@ window.previewEditPhoto=function(input){
   };reader.readAsDataURL(input.files[0]);
 };
 window.previewPhotos=previewPhotos;
-window.setSearch=function(val){window.searchQuery=val.toLowerCase();if(window._renderAll)window._renderAll();};
+window.setSearch=function(val){window.searchQuery=val.toLowerCase().replace(/'/g,'’');if(window._renderAll)window._renderAll();};
 
 window.openDetail=function(id){
   const p=(window._allPosts||[]).find(x=>x.id===id);if(!p)return;
@@ -1862,7 +1862,7 @@ window.openDetail=function(id){
   }
   document.getElementById('detail-date').textContent=p.date||'—';
   let descText=p.desc||'No description.';
-  if(p.idMark)descText+='\n\n ID Mark: '+p.idMark;if(p.regNo)descText+='\n Reg: '+p.regNo;if(p.plateNo)descText+='\n Plate: '+p.plateNo;
+  if(p.idMark&&(p.type==='missing'||p.type==='person'||(window._currentUser&&window._currentUser.uid===p.uid)||sessionStorage.getItem('adminLoggedIn')==='true'))descText+='\n\n ID Mark: '+p.idMark;if(p.regNo)descText+='\n Reg: '+p.regNo;if(p.plateNo)descText+='\n Plate: '+p.plateNo;
   if(window.fbMissingDesc)descText+=window.fbMissingDesc(p);
   document.getElementById('detail-desc').textContent=descText;
   if(p.reward){document.getElementById('detail-reward-wrap').style.display='block';document.getElementById('detail-reward').textContent='₹'+p.reward;}
@@ -2075,7 +2075,7 @@ async function adminLogin(){
     if(window._db){
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(function(m){
         m.getDocs(m.query(m.collection(window._db,'posts'),m.orderBy('createdAt','desc'))).then(function(snap){
-          window._allPosts=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+          window._allPosts=window.fbPosts(snap);
           refreshAdminStats();
           if(window._renderAll)window._renderAll();
         }).catch(function(){refreshAdminStats();});
@@ -2093,7 +2093,7 @@ async function adminLogin(){
 window.adminLogin=adminLogin;
 window.adminShowIDProof=function(postId){
   var p=(window._allPosts||[]).find(x=>x.id===postId);
-  if(!p||!p.idVerifyPhoto)return;if(p.idVerifyPhoto==='private'){import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(function(m){return m.getDoc(m.doc(window._db,'posts',postId,'verify','idproof'));}).then(function(d){if(d.exists()&&d.data().photo){p.idVerifyPhoto=d.data().photo;window.adminShowIDProof(postId);}else if(window.toast){window.toast('ID photo not found');}}).catch(function(e){console.warn('ID load failed',e);if(window.toast)window.toast('ID photo load failed');});return;}
+  if(!p||!p.idVerifyPhoto)return;if(p.idVerifyPhoto==='private'){import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(function(m){return m.getDoc(m.doc(window._db,'posts',postId,'verify','idproof'));}).then(function(d){if(d.exists()&&d.data().photo){p.idVerifyPhoto=window.fbClean(d.data().photo);window.adminShowIDProof(postId);}else if(window.toast){window.toast('ID photo not found');}}).catch(function(e){console.warn('ID load failed',e);if(window.toast)window.toast('ID photo load failed');});return;}
   // Show ID proof in overlay
   var ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;';
@@ -2226,7 +2226,7 @@ function refreshAdminStats(){
     if(window._db){
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(function(m){
         m.getDocs(m.query(m.collection(window._db,'posts'),m.orderBy('createdAt','desc'))).then(function(snap){
-          window._allPosts=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+          window._allPosts=window.fbPosts(snap);
           // Now render with fresh data
           _doRenderAdminStats();
         }).catch(function(e){
@@ -2486,7 +2486,7 @@ window.checkNewMatches=async function(){
     const snap=await fs.getDocs(q);
     const hits=[];
     snap.forEach(d=>{
-      const po=d.data();
+      const po=window.fbClean(d.data());
       const ts=po.createdAt&&po.createdAt.toMillis?po.createdAt.toMillis():0;
       if(ts<=since)return;
       if(window._currentUser&&po.uid===window._currentUser.uid)return;
@@ -5230,7 +5230,7 @@ window.addEventListener('load', function() {
     }
     var html = '<div style="font-size:12px;font-weight:700;color:#065F46;margin-bottom:8px;"> '+snap.size+' FIR mili:</div>';
     snap.forEach(function(doc){
-      var d = doc.data();
+      var d = window.fbClean(doc.data());
       var date = d.createdAt && d.createdAt.seconds ? new Date(d.createdAt.seconds*1000).toLocaleDateString('en-IN') : '—';
       html += '<div style="background:white;border:1px solid #86EFAC;border-radius:10px;padding:12px;margin-bottom:8px;">'
         +'<div style="font-family:Sora,sans-serif;font-size:13px;font-weight:700;color:#059669;">'+d.firId+'</div>'
@@ -7027,7 +7027,7 @@ window.loadMyChats = async function(uid) {
       listEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;"> <span data-lang="en">No chats yet</span><span data-lang="hi">अभी तक कोई चैट नहीं</span></div>';
       return;
     }
-    var chats = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    var chats = snap.docs.map(function(d){ return Object.assign({id:d.id}, window.fbClean(d.data())); });
     // Sort by lastAt descending
     chats.sort(function(a,b){
       var ta = a.lastAt&&a.lastAt.seconds?a.lastAt.seconds:0;
@@ -7708,7 +7708,7 @@ window.showUsersList=function(){
     m.getDocs(m.query(m.collection(window._db,'users'),m.limit(200))).then(function(snap){
       var rows='';
       snap.forEach(function(d){
-        var u=d.data()||{};
+        var u=window.fbClean(d.data()||{});
         rows+='<div style="padding:10px;border-bottom:1px solid #eee;font-size:14px;">'
           +'<b>'+((u.name||u.displayName||'—')+'')+'</b><br>'
           +'<span style="color:#666;font-size:12px;">'+((u.email||u.phone||d.id)+'')+'</span></div>';
