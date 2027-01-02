@@ -292,7 +292,7 @@ window.addEventListener('unhandledrejection',function(e){console.warn('FB promis
 </script>
 <style>.bottom-nav{padding-left:0!important;padding-right:0!important;}.bottom-nav>*{flex:1;min-width:0;font-size:9px!important;}.bottom-nav svg{width:20px!important;height:20px!important;}</style>
 <style>#fb-email-list img{height:100px!important;object-fit:cover;}#fb-email-list button{font-size:10px!important;padding:5px!important;}#fb-email-list .fb-date-hd{grid-column:1/-1;}</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css"><style>#listings-grid,#filter-label{margin-left:16px;margin-right:16px;}#status-tabs-row{padding-left:16px;padding-right:16px;}</style></head>
 <body>
 <script>
 function mphMd(t){
@@ -409,7 +409,7 @@ return t;
         <option value="Lakshadweep">Lakshadweep</option>
         <option value="Puducherry">Puducherry</option>
       </select>
-      <button onclick="applyStateFilter('')" style="padding:8px 10px;background:#f5f5f5;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#555;"></button>
+      <button onclick="applyStateFilter('')" style="padding:8px 10px;background:#f5f5f5;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#555;" aria-label="Clear state filter">✕</button>
     </div>
     <div id="state-count-bar" style="display:none;padding:6px 0 2px;"></div>
     <div id="loc-type-filter" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
@@ -454,7 +454,7 @@ return t;
       </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
+    <div id="status-tabs-row" style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
       <button class="status-tab active" id="stab-all" onclick="setStatusFilter('all')">All</button>
       <button class="status-tab" id="stab-active" onclick="setStatusFilter('active')"> Active</button>
       <button class="status-tab" id="stab-fading" onclick="setStatusFilter('fading')"> Fading</button>
@@ -1263,7 +1263,7 @@ onAuthStateChanged(auth,async(user)=>{
   const lb=document.getElementById('nav-login-btn'),pb=document.getElementById('nav-profile-btn');
   if(user){
     if(lb)lb.style.display='none';
-    if(pb){pb.style.display='flex';pb.querySelector('.nav-label').textContent=user.displayName?user.displayName.split(' ')[0]:'Profile';}
+    if(pb){pb.style.display='flex';pb.querySelector('.nav-label').textContent=window.APP_LANG==='hi'?'प्रोफाइल':'Profile';}
     if(window.buildLocChips)window.buildLocChips();
     var locBar=document.getElementById('loc-filter-bar');
     if(locBar)locBar.style.display='block';
@@ -2528,10 +2528,10 @@ window.updateCatCounts=function(){
   cats.forEach(function(cat){
     var id=cat==='All'?'all':cat,el=document.getElementById('catcount-'+id);if(!el)return;
     var cp=cat==='All'?posts:posts.filter(function(p){return p.category&&p.category.includes(cat);});
-    var l=cp.filter(function(p){return p.type==='lost';}).length,f=cp.filter(function(p){return p.type==='found';}).length;
+    var l=cp.filter(function(p){return p.type==='lost';}).length,f=cp.filter(function(p){return p.type==='found';}).length,ms=cp.length-l-f;
     var h='';
     if(cat==='All'){if(posts.length>0)h='<span style="background:#E8722A;color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+posts.length+'</span>';}
-    else{if(l>0)h+='<span style="background:#FEE2E2;color:#DC2626;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+l+'</span>';if(f>0)h+='<span style="background:#D1FAE5;color:#059669;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+f+'F</span>';}
+    else{if(l>0)h+='<span style="background:#FEE2E2;color:#DC2626;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+l+'</span>';if(f>0)h+='<span style="background:#D1FAE5;color:#059669;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+f+_t(' Found',' मिला')+'</span>';if(ms>0)h+='<span style="background:#FEF3C7;color:#B45309;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;">'+ms+_t(' Missing',' गुमशुदा')+'</span>';}
     el.innerHTML=h;
   });
 };
@@ -2669,7 +2669,7 @@ window._renderAll=function(){
     var isLiked=window._likedPosts&&window._likedPosts[p.id];
     var likeBtn='<button class="like-btn'+(isLiked?' liked':'')+'" onclick="event.stopPropagation();haptic();toggleLike('+q+p.id+q+',this);" style="position:absolute;bottom:40px;right:6px;background:none;border:none;font-size:16px;cursor:pointer;z-index:10;">'+(isLiked?'':'')+'</button>';
     var catHtml=p.category?'<div style="font-size:11px;color:var(--orange);margin-bottom:2px;">'+p.category+'</div>':'';
-    var rewHtml=p.reward?'<div style="margin-top:4px;background:#FEF9C3;color:#92400E;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;display:inline-block;"> ₹'+p.reward+'</div>':'';
+    var rewHtml=p.reward?'<div style="margin-top:4px;background:#FEF9C3;color:#92400E;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;display:inline-block;">'+_t('Reward ₹','इनाम ₹')+(Number(p.reward)?Number(p.reward).toLocaleString('en-IN'):p.reward)+'</div>':'';
     var reportBtn=p.type==='found'?'<div style="padding:3px 8px;text-align:right;border-top:1px solid #f5f5f5;"><button onclick="event.stopPropagation();reportPost('+q+p.id+q+')" style="background:none;border:none;font-size:10px;color:#ccc;cursor:pointer;"> Report</button></div>':'';
     var shareWA=p.contact?'<div style="display:flex;gap:6px;padding:6px 8px;border-top:1px solid #f5f5f5;">'+'<button onclick="event.stopPropagation();_copyContact('+q+p.contact+q+')" style="flex:1;padding:6px;background:#EFF6FF;color:#1D4ED8;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;"> Copy</button>'+'<button onclick="event.stopPropagation();_waShare('+q+p.id+q+')" style="flex:1;padding:6px;background:#D1FAE5;color:#065F46;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;"> WA</button>'+'</div>':'';
     return '<div style="border:1.5px solid var(--border);border-radius:16px;background:var(--white);position:relative;overflow:visible;transition:transform .15s;">'
@@ -2746,11 +2746,11 @@ window._renderAll=function(){
       if(!cats.length)return;
       cats.forEach(function(p){rendered[p.id]=true;});
       var cl=cats.filter(function(p){return p.type==='lost';}).length;
-      var cf=cats.filter(function(p){return p.type==='found';}).length;
+      var cf=cats.filter(function(p){return p.type==='found';}).length;var cm=cats.length-cl-cf;
       ih+='<div style="grid-column:1/-1;margin:14px 0 8px;display:flex;align-items:center;gap:8px;">'
         +'<div style="font-size:15px;font-weight:700;">'+key+'</div>'
-        +(cl>0?'<span style="background:#FEE2E2;color:#DC2626;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;">'+cl+'</span>':'')
-        +(cf>0?'<span style="background:#D1FAE5;color:#059669;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;">'+cf+' F</span>':'')
+        +(cl>0?'<span style="background:#FEE2E2;color:#DC2626;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;">'+cl+_t(' Lost',' खोया')+'</span>':'')
+        +(cf>0?'<span style="background:#D1FAE5;color:#059669;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;">'+cf+_t(' Found',' मिला')+'</span>':'')+(cm>0?'<span style="background:#FEF3C7;color:#B45309;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;">'+cm+_t(' Missing',' गुमशुदा')+'</span>':'')
         +'</div>'+cats.map(card).join('');
     });
     // Show unrendered posts (no category or unknown)
@@ -6135,7 +6135,7 @@ window.applyLanguage=function(lang){
   // ── MANPHIKHA ──
   var mphInp=document.getElementById('mph-inp');if(mphInp)mphInp.placeholder=hi?'Manphikha से कुछ भी पूछें...':'Ask Manphikha anything...';
 
-  if(window.renderAlerts)window.renderAlerts();
+  if(window.renderAlerts)window.renderAlerts();if(window.updateCatCounts)window.updateCatCounts();
   if(window._renderAll)window._renderAll();
 };
 window.addEventListener('load',function(){
@@ -7159,7 +7159,7 @@ if('serviceWorker' in navigator){
 #mph-btn{position:fixed;bottom:80px;right:16px;z-index:9999;width:60px;height:60px;border-radius:12px;border:none;cursor:pointer;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(232,114,42,.6);transition:transform .2s;background:transparent;}
 #mph-btn:hover{transform:scale(1.1);}
 #mph-btn img{width:100%;height:100%;object-fit:contain;border-radius:0;display:block;}
-#mph-badge{position:absolute;top:-2px;right:-2px;background:#22c55e;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:10px;font-family:Inter,sans-serif;}
+#mph-badge{position:absolute;top:3px;right:3px;background:#22c55e;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:10px;font-family:Inter,sans-serif;}
 #mph-panel{position:fixed;bottom:152px;right:16px;z-index:9998;width:calc(100vw - 32px);max-width:360px;background:white;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden;border:1.5px solid #f0e0d0;max-height:72vh;}
 #mph-panel.open{display:flex;}
 #mph-hdr{background:linear-gradient(135deg,#E8722A,#c45a1a);padding:12px 14px;display:flex;align-items:center;gap:10px;}
@@ -7311,7 +7311,7 @@ document.getElementById("fgm").addEventListener("click",function(e){if(e.target=
 #mph-btn{position:fixed;bottom:80px;right:16px;z-index:9999;width:60px;height:60px;border-radius:12px;border:none;cursor:pointer;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(232,114,42,.6);transition:transform .2s;background:transparent;}
 #mph-btn:hover{transform:scale(1.1);}
 #mph-btn img{width:100%;height:100%;object-fit:contain;border-radius:0;display:block;}
-#mph-badge{position:absolute;top:-2px;right:-2px;background:#22c55e;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:10px;font-family:Inter,sans-serif;}
+#mph-badge{position:absolute;top:3px;right:3px;background:#22c55e;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:10px;font-family:Inter,sans-serif;}
 #mph-panel{position:fixed;bottom:152px;right:16px;z-index:9998;width:calc(100vw - 32px);max-width:360px;background:white;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden;border:1.5px solid #f0e0d0;max-height:72vh;}
 #mph-panel.open{display:flex;}
 #mph-hdr{background:linear-gradient(135deg,#E8722A,#c45a1a);padding:12px 14px;display:flex;align-items:center;gap:10px;}
